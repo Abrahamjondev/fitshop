@@ -5,13 +5,12 @@ import uploader from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
 
-/* Member */
-router.get("/member/restaurant", memberController.getRestaurant);
+/* Member Section */
+router.get("/member/shop", memberController.getShop); // getRestaurant -> getShop
 
 router.post("/member/login", memberController.login);
 router.post("/member/signup", memberController.signup);
 
-// verifyAuth → avval tokenni tekshiradi, keyin logout ishlaydi
 router.post("/member/logout", memberController.logout);
 router.get(
   "/member/detail",
@@ -21,36 +20,38 @@ router.get(
 
 router.post(
   "/member/update",
-  memberController.verifyAuth,//Middleware
+  memberController.verifyAuth,
   uploader("members").single("memberImage"),
   memberController.updateMember,
 );
 
 router.get("/member/top-users", memberController.getTopUsers);
-/* Product */
+
+/* Product Section */
 router.get("/product/all", productController.getProducts);
 router.get(
   "/product/:id",
-  memberController.retrieveAuth,//Middleware
+  memberController.retrieveAuth,
   productController.getProduct,
 );
 
-/* Order */
+/* Order Section */
 router.post(
   "/order/create",
-  memberController.verifyAuth, //Middleware
+  memberController.verifyAuth,
   orderController.createOrder,
 );
 
 router.get(
   "/order/all",
-  memberController.verifyAuth,//Middleware
+  memberController.verifyAuth,
   orderController.getMyOrders,
 );
 
 router.post(
   "/order/update",
-  memberController.verifyAuth,//Middleware
+  memberController.verifyAuth,
   orderController.updateOrder,
 );
+
 export default router;

@@ -7,8 +7,7 @@ import {
 } from "../libs/types/member";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { MemberStatus, MemberType } from "../libs/enums/member.enum";
-import { error } from "console";
-import * as bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import { shapeIntoMongooseObjectId } from "../libs/config";
 
 class MemberService {
@@ -18,9 +17,9 @@ class MemberService {
   }
 
   /** SPA */
-  public async getRestaurant(): Promise<Member> {
+  public async getShop(): Promise<Member> {
     const result = await this.memberModel
-      .findOne({ memberType: MemberType.RESTAURANT })
+      .findOne({ memberType: MemberType.SHOP })
       .lean()
       .exec();
 
@@ -131,7 +130,7 @@ class MemberService {
   public async proccessSignup(input: MemberInput): Promise<Member> {
     const exist = await this.memberModel
       .findOne({
-        memberType: MemberType.RESTAURANT,
+        memberNick: input.memberNick,
       })
       .exec();
     console.log("exist:", exist);
@@ -152,7 +151,7 @@ class MemberService {
   public async processLogin(input: LoginInput): Promise<Member> {
     const member = await this.memberModel
       .findOne(
-        { memberNick: input.memberNick, MemberType: MemberType.RESTAURANT },
+        { memberNick: input.memberNick, MemberType: MemberType.SHOP },
         { memberNick: 1, memberPassword: 1 },
       )
       .exec();

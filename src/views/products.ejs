@@ -1,186 +1,523 @@
 <%- include('includes/header') %>
 
-  <link rel="stylesheet" type="text/css" href="/css/products.css" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
-  <body>
-    <div class="products-container">
-      <div class="navigation-menu"> 
-        <ul class="nav justify-content-center">
-          <li class="nav-item" style="cursor: pointer">
-            <a class="nav-link active" href="/admin/">Home</a>
-          </li>
-          <li class="nav-item" style="cursor: pointer">
-            <a class="nav-link" href="/admin/product/all">Menu</a>
-          </li>
-          <li class="nav-item" style="cursor: pointer">
-            <a class="nav-link" href="/admin/user/all">Users</a>
-          </li>
-          <li class="nav-item" style="cursor: pointer" onclick="return confirm('Do you want to logout?')">
-            <a class="nav-link" href="/admin/logout">Logout</a>
-          </li>
-        </ul>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #131315;
+    color: #e5e1e4;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  .navigation-menu {
+    background: rgba(10, 10, 12, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(186, 117, 23, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .navigation-menu .nav {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .navigation-menu .nav-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #faeeda;
+    padding: 1rem 0;
+    text-decoration: none;
+  }
+  .navigation-menu .nav-brand span { color: #ba7517; }
+  .navigation-menu .nav-links { display: flex; gap: 0.25rem; }
+  .navigation-menu .nav-link {
+    color: rgba(250, 238, 218, 0.55);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 1rem 1.1rem;
+    display: block;
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .navigation-menu .nav-link:hover { color: #ffb869; }
+  .navigation-menu .nav-link.active { color: #ffb869; border-bottom: 2px solid #ffb869; }
+  .nav-link-logout {
+    display: flex; align-items: center; gap: 6px;
+    color: rgba(250,238,218,0.45) !important;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; padding: 1rem 0; text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-link-logout:hover { color: #ffb4ab !important; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-size: 18px; vertical-align: middle; }
+
+  /* ── MAIN WRAPPER ── */
+  .products-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(186, 117, 23, 0.12);
+  }
+  .page-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #ffb869;
+    line-height: 1;
+  }
+  .page-header p { font-size: 0.8rem; color: rgba(250,238,218,0.4); margin-top: 4px; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: #ba7517;
+    color: #0e0e10;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.4rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 14px rgba(255, 184, 105, 0.25);
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: #ffb869; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,184,105,0.35); }
+
+  .btn-cancel {
+    background: transparent;
+    color: rgba(250,238,218,0.7);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-cancel:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); }
+
+  /* ── TABLE SECTION ── */
+  .restaurant-menu-frame {
+    background: #1b1b1d;
+    border: 1px solid rgba(186,117,23,0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+  }
+
+  .dishes-table { padding: 0; }
+
+  .new-dish-txt {
+    display: block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(250,238,218,0.35);
+    padding: 1.25rem 1.5rem 0.75rem;
+  }
+
+  /* Override bootstrap table for dark theme */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .table thead th {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(250,238,218,0.35);
+    padding: 0.85rem 1.25rem;
+    background: #201f21;
+    border-bottom: 1px solid rgba(186,117,23,0.1);
+    border-top: none;
+    white-space: nowrap;
+  }
+  .table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  .table tbody tr:last-child { border-bottom: none; }
+  .table tbody tr:hover { background: rgba(186,117,23,0.05); }
+  .table tbody td {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.85rem;
+    color: #e5e1e4;
+    vertical-align: middle;
+    border: none;
+  }
+  .table tbody td:first-child { color: rgba(250,238,218,0.3); font-weight: 600; }
+  .table-bordered { border: none !important; }
+  .table-bordered td, .table-bordered th { border: none !important; border-bottom: 1px solid rgba(255,255,255,0.04) !important; }
+  .table-hover tbody tr:hover { background: rgba(186,117,23,0.05) !important; }
+  .thead-light { background: none !important; }
+
+  /* price highlight */
+  .price-cell { color: #ffb869; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+
+  /* Status select */
+  .spec-select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: #e5e1e4;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    outline: none;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: border-color 0.2s;
+  }
+  .spec-select:focus { border-color: #ba7517; }
+  .spec-select option { background: #1a1a1c; color: #e5e1e4; }
+
+  /* New product button row */
+  .long-input {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  /* ── FORM SECTION ── */
+  .dish-container {
+    background: #1b1b1d;
+    border: 1px solid rgba(186,117,23,0.12);
+    border-radius: 16px;
+    padding: 2.5rem;
+    display: none;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+  }
+  .dish-container.active { display: block; }
+
+  .form-section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #e5e1e4;
+    margin-bottom: 0.35rem;
+  }
+  .form-section-sub {
+    font-size: 0.78rem;
+    color: rgba(250,238,218,0.35);
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(186,117,23,0.1);
+  }
+
+  /* field groups */
+  .login-input-frame { margin-bottom: 1.5rem; }
+  .half-input-frame {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .half-input, .long-input-field { width: 100%; }
+
+  label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(250,238,218,0.4);
+    margin-bottom: 0.5rem;
+    transition: color 0.2s;
+  }
+  .half-input:focus-within label,
+  .long-input-field:focus-within label,
+  .login-input-frame:focus-within label { color: #ba7517; }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    color: #e5e1e4;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #ba7517; }
+  input::placeholder, textarea::placeholder { color: rgba(250,238,218,0.2); }
+  select option { background: #1a1a1c; color: #e5e1e4; }
+  textarea { resize: none; min-height: 110px; }
+
+  /* image upload */
+  .img-frame { margin-bottom: 1.5rem; }
+  .img-frame > label { margin-bottom: 1rem; }
+  .media-frame { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  .upload-img-box {
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.03);
+    border: 2px dashed rgba(186,117,23,0.25);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .upload-img-box:hover { border-color: #ba7517; background: rgba(186,117,23,0.05); }
+  .upload-img-box img { width: 32px; height: 32px; opacity: 0.25; object-fit: contain; pointer-events: none; }
+  .upload-img-box input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 2; }
+
+  /* operation buttons */
+  .operation-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(186,117,23,0.1);
+  }
+
+  /* responsive */
+  @media (max-width: 640px) {
+    .half-input-frame { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .upload-img-box { width: 80px; height: 80px; }
+  }
+</style>
+
+<!-- NAV -->
+<div class="navigation-menu">
+  <ul class="nav">
+    <li><a class="nav-brand" href="/admin/">FitShop<span></span></a></li>
+    <li class="nav-links">
+      <a class="nav-link" href="/admin/">Home</a>
+      <a class="nav-link active" href="/admin/product/all">Menu</a>
+      <a class="nav-link" href="/admin/user/all">Users</a>
+    </li>
+    <li>
+      <a class="nav-link-logout" href="/admin/logout" onclick="return confirm('Do you want to logout?')">
+        <span class="material-symbols-outlined">logout</span> Logout
+      </a>
+    </li>
+  </ul>
+</div>
+
+<div class="products-container">
+
+  <!-- TABLE -->
+  <div class="restaurant-menu-frame">
+    <div class="dishes-table">
+      <span class="new-dish-txt">Product Catalog</span>
+      <table class="table table-bordered table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th scope="col">T/r</th>
+            <th scope="col">Product Name</th>
+            <th scope="col">Product Type</th>
+            <th scope="col">Volume / Size</th>
+            <th scope="col">Product Price</th>
+            <th scope="col">Left Count</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.map((value, key) => { %>
+          <tr>
+            <td><%= key + 1 %></td>
+            <td style="font-weight:600"><%= value.productName %></td>
+            <td style="color:rgba(250,238,218,0.5)"><%= value.productCollection %></td>
+            <td>
+              <%
+                const weightCats = ["NUTRITION", "EQUIPMENT"];
+                if (weightCats.includes(value.productCollection)) {
+              %>
+                <%= value.productWeight %> g
+              <% } else { %>
+                <%= value.productSize %>
+              <% } %>
+            </td>
+            <td class="price-cell"><%= value.productPrice %></td>
+            <td><%= value.productLeftCount %></td>
+            <td>
+              <select class="spec-select new-product-status" id="<%= value._id %>">
+                <option value="ACTIVE"       <%= value.productStatus === "ACTIVE"       ? "selected" : "" %>>ACTIVE</option>
+                <option value="PAUSE"        <%= value.productStatus === "PAUSE"        ? "selected" : "" %>>PAUSE</option>
+                <option value="OUT_OF_STOCK" <%= value.productStatus === "OUT_OF_STOCK" ? "selected" : "" %>>OUT OF STOCK</option>
+                <option value="COMING_SOON"  <%= value.productStatus === "COMING_SOON"  ? "selected" : "" %>>COMING SOON</option>
+                <option value="DELETED"      <%= value.productStatus === "DELETED"      ? "selected" : "" %>>DELETED</option>
+              </select>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <div class="long-input">
+        <button class="btn-primary" id="process-btn">
+          <span class="material-symbols-outlined" style="font-size:16px">add</span>
+          New Product
+        </button>
       </div>
+    </div>
+  </div>
 
-      <div class="restaurant-menu-frame">
-        <div class="board">
-          <div class="dishes-table">
-            <span class="new-dish-txt" style="margin-bottom: 30px">
-              RESTAURANT MENU
-            </span>
-            <table class="table table-bordered table-hover">
-              <thead class="thead-light">
-                <tr class="thead-light">
-                  <th scope="col">T/r</th>
-                  <th scope="col">Product Name</th>
-                  <th scope="col">Product Type</th>
-                  <th scope="col">Product Volume</th>
-                  <th scope="col">Product Price</th>
-                  <th scope="col">Product Left Count</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
+  <!-- FORM -->
+  <form
+    onsubmit="return validateForm()"
+    action="/admin/product/create"
+    method="POST"
+    class="dish-container"
+    enctype="multipart/form-data"
+  >
+    <p class="form-section-title">New Product Detail</p>
+    <p class="form-section-sub">Fill in the fields below to add a new item to the catalog.</p>
 
-              <% products.map((value, key)=> { %>
+    <input name="productStatus" value="PAUSE" class="product-status" type="hidden"/>
 
-                <tbody style="background: white">
-                  <td>
-                    <%=key +1%>
-                  </td>
-                  <td>
-                    <%=value.productName%>
-                  </td>
-                  <td>
-                    <%=value.productCollection%>
-                  </td>
-                  <td>
-                    <%=value.productCollection==="DRINK" ? value.productVolume : value.productSize %>
-                  </td>
-                  <td>
-                    <%=value.productPrice%>
-                  </td>
-                  <td>
-                    <%=value.productLeftCount%>
-                  </td>
-                  <td>
-                    <select class="spec-select new-product-status" id="<%=value._id%>">
-                      <option value="PAUSE" <%=value.productStatus==="PAUSE" ? "selected" : "" %> >PAUSE</option>
-                      <option value="PROCESS" <%=value.productStatus==="PROCESS" ? "selected" : "" %> >PROCESS</option>
-                      <option value="DELETE" <%=value.productStatus==="DELETE" ? "selected" : "" %> >DELETE</option>
-                    </select>
-                  </td>
-                </tbody>
-                <% }) %>
-            </table>
-            <div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
-              <button class="btn btn-primary" id="process-btn">
-                New Product
-              </button>
-            </div>
-          </div>
-          <form onsubmit="return validateForm()" action="/admin/product/create" method="POST" class="dish-container"
-            enctype="multipart/form-data">
-            <div class="long-input" style="display: flex; align-items: center">
-              <span class="new-dish-txt">NEW PRODUCT DETAIL</span>
-            </div>
-            <div class="login-input-frame">
-              <div class="long-input">
-                <label>Product Name</label>
-                <input type="text" placeholder="Name" name="productName" class="product-name" />
-              </div>
-              <input name="productStatus" value="PAUSE" class="product-status" hidden />
-            </div>
-            <div class="half-input-frame">
-              <div class="half-input">
-                <label>Product Price</label>
-                <input type="number" placeholder="Price" name="productPrice" class="product-price" />
-              </div>
-              <div class="half-input">
-                <label>Product Left Counts</label>
-                <input type="number" placeholder="Counts" name="productLeftCount" class="product-left-count" />
-              </div>
-            </div>
-            <div class="half-input-frame">
-              <div class="half-input">
-                <label>Product Type</label>
-                <select class="product-collection" name="productCollection">
-                  <option value="DISH" selected>Dish</option>
-                  <option value="SALAD">Salad</option>
-                  <option value="DESSERT">Dessert</option>
-                  <option value="DRINK">Drink</option>
-                  <option value="OTHER">Other</option>
-                </select>
-              </div>
-
-              <div class="half-input" id="product-collection">
-                <label>Dish Volume</label>
-                <select class="product-size" name="productSize">
-                  <option value="SMALL">Small</option>
-                  <option value="NORMAL" selected>Normal</option>
-                  <option value="LARGE">Large</option>
-                  <option value="SET">Set</option>
-                </select>
-              </div>
-
-              <div class="half-input" id="product-volume" style="display: none">
-                <label>Drink Volume</label>
-                <select class="product-volume" name="productVolume">
-                  <option value="0.5">0,5 liters</option>
-                  <option value="1" selected>1 liters</option>
-                  <option value="1.2">1,2 liters</option>
-                  <option value="1.5">1,5 liters</option>
-                  <option value="2">2 liters</option>
-                </select>
-              </div>
-            </div>
-            <div class="long-input">
-              <label>Product Description</label>
-              <textarea name="productDesc" class="product-desc"></textarea>
-            </div>
-
-            <div class="img-frame">
-              <label>Product Images</label>
-              <div class="media-frame">
-                <div class="upload-img-box">
-                  <img src="/img/upload.svg" class="1" id="image-section-1" />
-                  <input onchange="return previewFileHandler(this, 1)" type="file" id="file" name="productImages"
-                    class="image-one" required />
-                </div>
-                <div class="upload-img-box">
-                  <img src="/img/upload.svg" class="2" id="image-section-2" />
-                  <input onchange="return previewFileHandler(this, 2)" type="file" id="file" name="productImages"
-                    class="image-two" />
-                </div>
-                <div class="upload-img-box">
-                  <img src="/img/upload.svg" class="3" id="image-section-3" />
-                  <input onchange="return previewFileHandler(this, 3)" type="file" id="file" name="productImages"
-                    class="image-three" />
-                </div>
-                <div class="upload-img-box">
-                  <img src="/img/upload.svg" class="4" id="image-section-4" />
-                  <input onchange="return previewFileHandler(this, 4)" type="file" id="file" name="productImages"
-                    class="image-four" />
-                </div>
-                <div class="upload-img-box">
-                  <img src="/img/upload.svg" class="5" id="image-section-5" />
-                  <input onchange="return previewFileHandler(this, 5)" type="file" id="file" name="productImages"
-                    class="image-five" />
-                </div>
-                <input name="restaurantIid" class="restaurant-id" hidden />
-              </div>
-            </div>
-
-            <div class="operation-buttons">
-              <button class="btn btn-danger" id="cancel-btn">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="create-btn">
-                Create
-              </button>
-            </div>
-          </form>
-        </div>
+    <div class="login-input-frame">
+      <div class="long-input-field">
+        <label>Product Name</label>
+        <input type="text" placeholder="e.g. Whey Protein Gold Standard" name="productName" class="product-name" required/>
       </div>
     </div>
 
-    <script type="text/javascript" src="/js/products.js"></script>
-  </body>
+    <div class="half-input-frame">
+      <div class="half-input">
+        <label>Product Price</label>
+        <input type="number" placeholder="0.00" name="productPrice" class="product-price" step="0.01" required/>
+      </div>
+      <div class="half-input">
+        <label>Product Left Count</label>
+        <input type="number" placeholder="0" name="productLeftCount" class="product-left-count" required/>
+      </div>
+    </div>
 
-  <%- include('includes/footer') %>
+    <div class="half-input-frame">
+      <div class="half-input">
+        <label>Product Type</label>
+        <select class="product-collection" name="productCollection">
+          <option value="NUTRITION">NUTRITION</option>
+          <option value="APPAREL" selected>APPAREL</option>
+          <option value="SHOES">SHOES</option>
+          <option value="EQUIPMENT">EQUIPMENT</option>
+          <option value="RECOVERY">RECOVERY</option>
+          <option value="TECH">TECH</option>
+          <option value="COMBAT">COMBAT</option>
+          <option value="OUTDOOR">OUTDOOR</option>
+        </select>
+      </div>
+
+      <div class="half-input" id="product-collection">
+        <label>Size</label>
+        <select class="product-size" name="productSize">
+          <option value="XS" selected>XS - Extra Small</option>
+          <option value="S">S - Small</option>
+          <option value="M">M - Medium</option>
+          <option value="L">L - Large</option>
+          <option value="XL">XL - Extra Large</option>
+          <option value="XXL">XXL - Double XL</option>
+        </select>
+      </div>
+
+      <div class="half-input" id="product-volume" style="display:none">
+        <label>Weight / Volume</label>
+        <select class="product-weight" name="productWeight">
+          <option value="250">250 g</option>
+          <option value="500">500 g</option>
+          <option value="1000" selected>1 kg (1000 g)</option>
+          <option value="2000">2 kg (2000 g)</option>
+          <option value="2500">2.5 kg (2500 g)</option>
+          <option value="5000">5 kg (5000 g)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="login-input-frame">
+      <div class="long-input-field">
+        <label>Product Description</label>
+        <textarea name="productDesc" class="product-desc" placeholder="Enter product details, specifications, benefits..."></textarea>
+      </div>
+    </div>
+
+    <div class="img-frame">
+      <label>Product Images</label>
+      <div class="media-frame">
+        <div class="upload-img-box">
+          <img src="/img/upload.svg" class="1" id="image-section-1"/>
+          <input onchange="return previewFileHandler(this, 1)" type="file" name="productImages" class="image-one" required/>
+        </div>
+        <div class="upload-img-box">
+          <img src="/img/upload.svg" class="2" id="image-section-2"/>
+          <input onchange="return previewFileHandler(this, 2)" type="file" name="productImages" class="image-two"/>
+        </div>
+        <div class="upload-img-box">
+          <img src="/img/upload.svg" class="3" id="image-section-3"/>
+          <input onchange="return previewFileHandler(this, 3)" type="file" name="productImages" class="image-three"/>
+        </div>
+        <div class="upload-img-box">
+          <img src="/img/upload.svg" class="4" id="image-section-4"/>
+          <input onchange="return previewFileHandler(this, 4)" type="file" name="productImages" class="image-four"/>
+        </div>
+        <div class="upload-img-box">
+          <img src="/img/upload.svg" class="5" id="image-section-5"/>
+          <input onchange="return previewFileHandler(this, 5)" type="file" name="productImages" class="image-five"/>
+        </div>
+        <input name="restaurantIid" class="restaurant-id" type="hidden"/>
+      </div>
+    </div>
+
+    <div class="operation-buttons">
+      <button type="button" class="btn-cancel" id="cancel-btn">Cancel</button>
+      <button type="submit" class="btn-primary" id="create-btn">
+        <span class="material-symbols-outlined" style="font-size:16px">check</span>
+        Create Product
+      </button>
+    </div>
+  </form>
+
+</div>
+
+<script type="text/javascript" src="/js/products.js"></script>
+
+<%- include('includes/footer') %>

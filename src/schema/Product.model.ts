@@ -1,22 +1,22 @@
 import mongoose, { Schema } from "mongoose";
 import {
-  ProductCollection,
+  ProductCategory,
   ProductSize,
   ProductStatus,
-  ProductVolume,
+  ProductWeight,
 } from "../libs/enums/product.enum";
 
 const productSchema = new Schema(
   {
     productStatus: {
       type: String,
-      enum: ProductStatus,
+      enum: Object.values(ProductStatus),
       default: ProductStatus.PAUSE,
     },
 
     productCollection: {
       type: String,
-      enum: ProductCollection,
+      enum: Object.values(ProductCategory),
       required: true,
     },
 
@@ -34,32 +34,49 @@ const productSchema = new Schema(
       type: Number,
       required: true,
     },
+
     productSize: {
       type: String,
-      enum: ProductSize,
-      default: ProductSize.NORMAL, // ProductStatus emas, ProductSize bo'lishi kerak
+      enum: Object.values(ProductSize), // ✅ Object.values qo'shildi
+      default: ProductSize.NOT_APPLICABLE,
     },
-    productVolume: {
+
+    productWeight: {
       type: Number,
-      // Agar ProductVolume enum bo'lsa, uning qiymatlari son bo'lishi kerak
-      default: 1, // To'g'ridan-to'g'ri son bering yoki ProductVolume.ONE (agar u 1 bo'lsa)
+      // ✅ enum validator NUMBER uchun kerak bo'lsa, min/max ishlatamiz yoki validatsiyani controller/service'da qil
+      // enum: Object.values(ProductWeight), // BU XATO — string enumga ishlatiladi
+      validate: {
+        validator: function (v: number) {
+          // Faqat ma'qul qiymatlarni qabul qil
+          const validWeights = Object.values(ProductWeight);
+          return validWeights.includes(v);
+        },
+        message: "Invalid product weight",
+      },
+      default: ProductWeight.NOT_APPLICABLE,
     },
+
     productDesc: {
       type: String,
     },
+
     productImages: {
       type: [String],
       default: [],
     },
+
     productViews: {
       type: Number,
       default: 0,
     },
   },
-  { timestamps: true }, // updatedAt, createdAt
+  { timestamps: true },
 );
+
+// ✅ Unique index to'g'ri
 productSchema.index(
-  { productName: 1, productSize: 1, productVolume: 1 },
+  { productName: 1, productSize: 1, productWeight: 1 },
   { unique: true },
 );
+
 export default mongoose.model("Product", productSchema);

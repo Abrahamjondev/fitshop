@@ -1,19 +1,20 @@
 import { ObjectId } from "mongoose";
 import {
-  ProductCollection,
+  ProductCategory, // ProductCollection o'rniga
   ProductSize,
   ProductStatus,
+  ProductWeight, // Yangi qo'shilgan enum
 } from "../enums/product.enum";
 
 export interface Product {
   _id: ObjectId;
   productStatus: ProductStatus;
-  productCollection: ProductCollection;
+  productCollection: ProductCategory; // Nomini saqlab qoldik, turini o'zgartirdik
   productName: string;
   productPrice: number;
   productLeftCount: number;
-  ProductSize: ProductSize;
-  productVolume: number;
+  productSize?: ProductSize; // Kichik harf bilan yozish tavsiya etiladi
+  productWeight?: ProductWeight; // Og'irlik (gramm/kg) uchun
   productDesc?: string;
   productImages: string[];
   productViews: number;
@@ -25,33 +26,31 @@ export interface ProductInquiry {
   order: string;
   page: number;
   limit: number;
-  productCollection?: ProductCollection;
+  productCollection?: ProductCategory;
   search?: string;
 }
 
 export interface ProductInput {
   productStatus?: ProductStatus;
-  productCollection: ProductCollection;
+  productCollection: ProductCategory;
   productName: string;
   productPrice: number;
   productLeftCount: number;
-  ProductSize?: ProductSize;
-  productVolume: number;
+  productSize?: ProductSize;
+  productWeight?: ProductWeight;
   productDesc?: string;
   productImages?: string[];
-  productViews?: number;
 }
 
 export interface ProductUpdateInput {
   _id: ObjectId;
   productStatus?: ProductStatus;
-  productCollection?: ProductCollection;
+  productCollection?: ProductCategory;
   productName?: string;
   productPrice?: number;
   productLeftCount?: number;
-  ProductSize?: ProductSize;
-  productVolume?: number;
+  productSize?: ProductSize;
+  productWeight?: ProductWeight;
   productDesc?: string;
   productImages?: string[];
-  productViews?: number;
 }

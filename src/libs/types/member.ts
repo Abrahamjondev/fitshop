@@ -45,6 +45,9 @@ export interface MemberUpdateInput {
 }
 
 export interface ExtendedRequest extends Request {
+  body: MemberUpdateInput;
+  cookies: any;
+  query: { page: any; limit: any; orderStatus: any };
   member: Member;
   file: Express.Multer.File;
   files: Express.Multer.File[];

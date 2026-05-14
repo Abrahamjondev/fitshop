@@ -1,4 +1,4 @@
-import { ProductStatus } from "../libs/enums/product.enum";
+import { ProductStatus } from "../libs/enums/product.enum"; // ProductStatus enumini ishlatamiz
 import { shapeIntoMongooseObjectId } from "../libs/config";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import {
@@ -15,9 +15,6 @@ import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/view.enum";
 
 class ProductService {
-  static updateChosenProduct(_body: any, body: any) {
-    throw new Error("Method not implemented.");
-  }
   private readonly productModel;
   public viewService;
 
@@ -30,10 +27,13 @@ class ProductService {
 
   public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
     console.log("inquiry:", inquiry);
-    const match: T = { productStatus: ProductStatus.PROCESS };
+
+    // DIQQAT: Sizning yangi enumingizda PROCESS yo'q, ACTIVE ishlatamiz
+    const match: T = { productStatus: ProductStatus.ACTIVE };
 
     if (inquiry.productCollection)
       match.productCollection = inquiry.productCollection;
+
     if (inquiry.search) {
       match.productName = { $regex: new RegExp(inquiry.search, "i") };
     }
@@ -42,6 +42,7 @@ class ProductService {
       inquiry.order === "productPrice"
         ? { [inquiry.order]: 1 }
         : { [inquiry.order]: -1 };
+
     const result = await this.productModel
       .aggregate([
         { $match: match },
@@ -50,6 +51,7 @@ class ProductService {
         { $limit: inquiry.limit * 1 },
       ])
       .exec();
+
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
     return result;
@@ -64,40 +66,34 @@ class ProductService {
     let result = await this.productModel
       .findOne({
         _id: productId,
-        productStatus: ProductStatus.PROCESS,
+        productStatus: ProductStatus.ACTIVE, // Bu yerda ham ACTIVE bo'lishi kerak
       })
       .exec();
+
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
     if (memberId) {
-      //check existence
       const input: ViewInput = {
         memberId: memberId,
         viewRefId: productId,
         viewGroup: ViewGroup.PRODUCT,
       };
       const existView = await this.viewService.checkViewExistance(input);
-      console.log("exist:", !!existView);
 
       if (!existView) {
-        //insert view
-        console.log("planning insert new view");
         await this.viewService.insertMemberView(input);
 
-        //increase counts
         result = await this.productModel
           .findByIdAndUpdate(
             productId,
-            {
-              $inc: { productViews: +1 },
-            },
+            { $inc: { productViews: +1 } },
             { new: true },
           )
           .exec();
       }
     }
 
-    return result;
+    return result as Product;
   }
 
   /* SSR */
@@ -115,14 +111,19 @@ class ProductService {
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
   }
+
   public async updateChosenProduct(
     id: string,
     input: ProductUpdateInput,
   ): Promise<Product> {
-    id = shapeIntoMongooseObjectId(id);
+    const productId = shapeIntoMongooseObjectId(id);
     const result = await this.productModel
-      .findOneAndUpdate({ _id: id }, input, { new: true, runValidators: true })
+      .findOneAndUpdate({ _id: productId }, input, {
+        new: true,
+        runValidators: true,
+      })
       .exec();
+
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
     return result;
   }

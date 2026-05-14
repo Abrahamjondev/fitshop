@@ -3,7 +3,6 @@ import { T } from "../libs/types/common";
 import { Response } from "express";
 import Errors, { HttpCode } from "../libs/Errors";
 import OrderService from "../models/Order.service";
-import { log } from "console";
 import { OrderInquiry, OrderUpdateinput } from "../libs/types/order";
 import { OrderStatus } from "../libs/enums/order.enum";
 
@@ -14,7 +13,7 @@ const orderController: T = {};
 orderController.createOrder = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("createOrder");
-    const result = await orderService.createOrder(req.member, req.body); //CALL
+    const result = await orderService.createOrder(req.member, req.body as any); //CALL
 
     res.status(HttpCode.CREATED).json(result);
   } catch (err) {
@@ -47,7 +46,7 @@ orderController.getMyOrders = async (req: ExtendedRequest, res: Response) => {
 orderController.updateOrder = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("updateOrder");
-    const input: OrderUpdateinput = req.body;
+    const input: OrderUpdateinput = req.body as unknown as OrderUpdateinput;
     const result = await orderService.updateOrder(req.member, input);
 
     res.status(HttpCode.CREATED).json(result);

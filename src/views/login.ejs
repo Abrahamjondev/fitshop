@@ -1,45 +1,240 @@
 <%- include('includes/header') %>
 
-<link rel="stylesheet" type="text/css" href="/css/login.css" />
+<!-- Fonts -->
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
 
-<body>
-  <form class="login-container" action="/admin/login" METHOD="POST">
-    <div class="login-frame">
-      <div class="login-top">
-        <span>Enter</span>
-        <div>Go back <a href="/admin" style="color: #6440fb">Home</a></div>
-        <p>
-          Not registered yet?
-          <a href="/admin/signup" style="color: #6440fb">Signup</a>
-        </p>
-      </div>
-      <div class="login-input-frame">
-        <div class="login-input-container">
-          <label>Restaurant *</label>
-          <input
-            type="text"
-            name="memberNick"
-            class="member-nick"
-            placeholder="Username"
-            value=""
-            required
-          />
-        </div>
-        <div class="login-input-container">
-          <label>Password *</label>
-          <input
-            type="password"
-            name="memberPassword"
-            class="member-password"
-            placeholder="Password"
-            value=""
-            required
-          />
-        </div>
-      </div>
-      <button class="login-btn btn" name="login" type="submit">Login</button>
+<style>
+  body {
+    background-color: #08080a;
+    color: #faeeda;
+    font-family: "Inter", sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Fon animatsiyasi (Home sahifasidagi kabi) */
+  .login-hero {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem;
+  }
+
+  .core-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+
+  .main-core {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: #ffd700;
+    border-radius: 50%;
+    box-shadow:
+      0 0 20px #ffd700,
+      0 0 60px #ba7517,
+      0 0 100px #ba7517;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 2s infinite alternate;
+  }
+
+  .neon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    animation: rotate linear infinite;
+    left: 50%;
+    top: 50%;
+  }
+
+  .ring-1 {
+    width: 300px;
+    height: 300px;
+    border-top: 2px solid #ba7517;
+    margin-left: -150px;
+    margin-top: -150px;
+    animation-duration: 10s;
+    opacity: 0.4;
+  }
+  .ring-2 {
+    width: 450px;
+    height: 450px;
+    border-right: 1px solid #ffd700;
+    margin-left: -225px;
+    margin-top: -225px;
+    animation-duration: 15s;
+    animation-direction: reverse;
+    opacity: 0.2;
+  }
+
+  /* Login Kard dizayni */
+  .login-card {
+    position: relative;
+    z-index: 10;
+    background: rgba(20, 20, 22, 0.7);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(186, 117, 23, 0.2);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 420px;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .login-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 800;
+    font-size: 2.5rem;
+    letter-spacing: -1px;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .form-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(250, 238, 218, 0.6);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-control {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 12px !important;
+    color: #faeeda !important;
+    padding: 0.8rem 1rem !important;
+    transition: all 0.3s ease !important;
+  }
+
+  .form-control:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: #ba7517 !important;
+    box-shadow: 0 0 15px rgba(186, 117, 23, 0.2) !important;
+  }
+
+  .btn-login {
+    background: #ba7517;
+    border: none;
+    border-radius: 12px;
+    color: #0e0e10;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-login:hover {
+    background: #ffd700;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(186, 117, 23, 0.3);
+  }
+
+  .login-footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: rgba(250, 238, 218, 0.5);
+  }
+
+  .login-footer a {
+    color: #ba7517;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .login-footer a:hover {
+    text-decoration: underline;
+  }
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes pulse {
+    from {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1.5);
+      opacity: 1;
+    }
+  }
+</style>
+
+<main class="login-hero">
+  <!-- Fon animatsiyasi -->
+  <div class="core-wrapper">
+    <div class="main-core"></div>
+    <div class="neon-ring ring-1"></div>
+    <div class="neon-ring ring-2"></div>
+  </div>
+
+  <!-- Login Formasi -->
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <h1 class="login-title">Enter<span style="color: #ba7517">.</span></h1>
+      <p style="color: rgba(250, 238, 218, 0.5); font-size: 0.9rem">
+        Authorized access only
+      </p>
     </div>
-  </form>
-</body>
+
+    <form action="/admin/login" method="POST">
+      <div class="mb-3">
+        <label class="form-label">Admin Nickname</label>
+        <input
+          type="text"
+          name="memberNick"
+          class="form-control shadow-none"
+          placeholder="Username"
+          required
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <input
+          type="password"
+          name="memberPassword"
+          class="form-control shadow-none"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-login w-100" name="login">
+        Login
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>Go back <a href="/admin">Home</a></p>
+      <p>Not registered? <a href="/admin/signup">Create account</a></p>
+    </div>
+  </div>
+</main>
 
 <%- include('includes/footer') %>

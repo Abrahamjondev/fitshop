@@ -1,16 +1,105 @@
 console.log("Products frontend javascript file");
 
+const productSizeOptions = {
+  APPAREL: [
+    ["XS", "XS - Extra Small"],
+    ["S", "S - Small"],
+    ["M", "M - Medium"],
+    ["L", "L - Large"],
+    ["XL", "XL - Extra Large"],
+    ["XXL", "XXL - Double XL"],
+  ],
+  SHOES: [
+    ["38", "38 EU"],
+    ["39", "39 EU"],
+    ["40", "40 EU"],
+    ["41", "41 EU"],
+    ["42", "42 EU"],
+    ["43", "43 EU"],
+    ["44", "44 EU"],
+    ["45", "45 EU"],
+  ],
+  COMBAT: [
+    ["XS", "XS - Extra Small"],
+    ["S", "S - Small"],
+    ["M", "M - Medium"],
+    ["L", "L - Large"],
+    ["XL", "XL - Extra Large"],
+    ["XXL", "XXL - Double XL"],
+    ["ONE_SIZE", "ONE SIZE - Universal"],
+  ],
+  OUTDOOR: [
+    ["XS", "XS - Extra Small"],
+    ["S", "S - Small"],
+    ["M", "M - Medium"],
+    ["L", "L - Large"],
+    ["XL", "XL - Extra Large"],
+    ["XXL", "XXL - Double XL"],
+    ["ONE_SIZE", "ONE SIZE - Universal"],
+  ],
+  RECOVERY: [
+    ["ONE_SIZE", "ONE SIZE - Universal"],
+    ["N/A", "N/A - Not applicable"],
+  ],
+  TECH: [
+    ["ONE_SIZE", "ONE SIZE - Universal"],
+    ["N/A", "N/A - Not applicable"],
+  ],
+};
+
+const productWeightOptions = {
+  NUTRITION: [
+    ["250", "250 g"],
+    ["500", "500 g"],
+    ["1000", "1 kg (1000 g)"],
+    ["2000", "2 kg (2000 g)"],
+    ["2500", "2.5 kg (2500 g)"],
+    ["5000", "5 kg (5000 g)"],
+  ],
+  EQUIPMENT: [
+    ["5000", "5 kg (5000 g)"],
+    ["10000", "10 kg (10000 g)"],
+    ["20000", "20 kg (20000 g)"],
+  ],
+};
+
+function renderSelectOptions(selector, options) {
+  const html = options
+    .map(([value, label], index) => {
+      const selected = index === 0 ? " selected" : "";
+      return `<option value="${value}"${selected}>${label}</option>`;
+    })
+    .join("");
+
+  $(selector).html(html);
+}
+
+function syncProductMeasurementFields() {
+  const selectedValue = $(".product-collection").val();
+  const weightOptions = productWeightOptions[selectedValue];
+
+  if (weightOptions) {
+    renderSelectOptions(".product-weight", weightOptions);
+    $(".product-size").prop("disabled", true);
+    $(".product-weight").prop("disabled", false);
+    $("#product-collection").hide();
+    $("#product-volume").show();
+    return;
+  }
+
+  const sizeOptions = productSizeOptions[selectedValue] || productSizeOptions.APPAREL;
+  renderSelectOptions(".product-size", sizeOptions);
+  $(".product-weight").prop("disabled", true);
+  $(".product-size").prop("disabled", false);
+  $("#product-volume").hide();
+  $("#product-collection").show();
+}
+
 $(function () {
-  $(".product-collection").on("change", () => {
-    const selectedValue = $(".product-collection").val();
-    if (selectedValue === "DRINK") {
-      $("#product-collection").hide();
-      $("#product-volume").show();
-    } else {
-      $("#product-volume").hide();
-      $("#product-collection").show();
-    }
-  });
+  syncProductMeasurementFields();
+
+  $(".product-collection").on("change", syncProductMeasurementFields);
+
   $("#process-btn").on("click", () => {
     $(".dish-container").slideToggle(500);
     $("#process-btn").css("display", "none");
@@ -49,9 +138,7 @@ function validateForm() {
     productPrice = $(".product-price").val(),
     productLeftCount = $(".product-left-count").val(),
     productCollection = $(".product-collection").val(),
-    productDesc = $(".product-desc").val(),
-    productSize = $(".product-size").val(),
-    productVolume = $(".product-volume").val();
+    productDesc = $(".product-desc").val();
 
   if (
     productName === "" ||
@@ -60,8 +147,6 @@ function validateForm() {
     productLeftCount === "" ||
     productCollection === "" ||
     productDesc === ""
-    // productSize === "" ||
-    // productVolume === ""
   ) {
     alert("Please insert all details!");
     return false;
@@ -70,7 +155,6 @@ function validateForm() {
 
 function previewFileHandler(input, order) {
   const imgClassName = input.className;
-  // console.log("input:", input);
 
   const file = $(`.${imgClassName}`).get(0).files[0],
     fileType = file["type"],

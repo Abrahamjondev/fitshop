@@ -14,13 +14,12 @@ export enum Message {
   NO_DATA_FOUND = "No data is found!",
   CREATE_FAILED = "Create is failed!",
   UPDATE_FAILED = "Update is failed!",
-
   USED_NICK_PHONE = "You are inserting already used nick or phone!",
-  NO_MEMBER_NICK = "NO member nick with that member nickname!",
-  BLOCKED_USER = "You have been blocked, contact the restaurant!",
+  NO_MEMBER_NICK = "No member with that nickname!",
+  BLOCKED_USER = "You have been blocked, contact the admin!",
   WRONG_PASSWORD = "Wrong password inserted, please try again!",
   NOT_AUTHENTICATED = "You are not authenticated, Please login first!",
-  TOKEN_CREATION_FAILED = "Token creation error",
+  TOKEN_CREATION_FAILED = "Token creation error!",
 }
 
 class Errors extends Error {
@@ -29,7 +28,7 @@ class Errors extends Error {
 
   static standard = {
     code: HttpCode.INTERNAL_SERVER_ERROR,
-    messsage: Message.SOMETHING_WENT_WRONG,
+    message: Message.SOMETHING_WENT_WRONG, // To'g'rilandi: message
   };
 
   constructor(statusCode: HttpCode, statusMessage: Message) {

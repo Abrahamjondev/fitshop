@@ -4,11 +4,35 @@ import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
 import { ProductInput, ProductInquiry } from "../libs/types/product";
 import { AdminRequest, ExtendedRequest } from "../libs/types/member";
-import { ProductCollection } from "../libs/enums/product.enum";
+// ProductCollection o'rniga ProductCategory import qilamiz
+import {
+  ProductCategory,
+  ProductSize,
+  ProductWeight,
+} from "../libs/enums/product.enum";
 
 const productService = new ProductService();
 
 const productController: T = {};
+
+const weightBasedCategories: ProductCategory[] = [
+  ProductCategory.NUTRITION,
+  ProductCategory.EQUIPMENT,
+];
+
+const normalizeProductMeasurement = (data: ProductInput): ProductInput => {
+  if (weightBasedCategories.includes(data.productCollection)) {
+    data.productWeight = Number(
+      data.productWeight ?? ProductWeight.NOT_APPLICABLE,
+    ) as ProductWeight;
+    data.productSize = ProductSize.NOT_APPLICABLE;
+    return data;
+  }
+
+  data.productSize = data.productSize || ProductSize.NOT_APPLICABLE;
+  data.productWeight = ProductWeight.NOT_APPLICABLE;
+  return data;
+};
 
 /** SPA */
 productController.getProducts = async (req: Request, res: Response) => {
@@ -20,8 +44,11 @@ productController.getProducts = async (req: Request, res: Response) => {
       page: Number(page),
       limit: Number(limit),
     };
+
+    // Bu yerda query'dan kelayotgan qiymatni ProductCategory enumiga as (cast) qilamiz
     if (productCollection)
-      inquiry.productCollection = productCollection as ProductCollection;
+      inquiry.productCollection = productCollection as ProductCategory;
+
     if (search) inquiry.search = String(search);
 
     const result = await productService.getProducts(inquiry);
@@ -38,7 +65,6 @@ productController.getProduct = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("getProduct");
     const { id } = req.params;
-    // console.log("req.member:", req.member);
 
     const memberId = req.member?._id ?? null,
       result = await productService.getProduct(memberId, id as string);
@@ -57,7 +83,6 @@ productController.getAllProducts = async (req: Request, res: Response) => {
   try {
     console.log("getAllProducts");
     const data = await productService.getAllProducts();
-    console.log("products:", data);
 
     res.render("products", { products: data });
   } catch (err) {
@@ -73,12 +98,15 @@ productController.createNewProduct = async (
 ) => {
   try {
     console.log("createNewProduct");
-    console.log("req.nody:", req.body);
 
     if (!req.files?.length)
       throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
 
-    const data: ProductInput = req.body;
+    const data: ProductInput = normalizeProductMeasurement(
+      req.body as ProductInput,
+    );
+
+    // Rasm yo'llarini to'g'rilash
     data.productImages = req.files?.map((ele) => {
       return ele.path.replace(/\\/g, "/");
     });
