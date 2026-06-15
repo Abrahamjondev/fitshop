@@ -8,7 +8,6 @@ import { MORGAN_FORMAT } from "./libs/config";
 
 import session from "express-session";
 import ConnectMongoDB from "connect-mongodb-session";
-import { connect } from "http2";
 import { T } from "./libs/types/common";
 import cookieParser from "cookie-parser";
 
@@ -24,7 +23,10 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(cors({ credentials: true, origin: true }));
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",")
+  : ["http://localhost:3000"];
+app.use(cors({ credentials: true, origin: allowedOrigins }));
 app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 /** SESSIONS **/
@@ -37,7 +39,7 @@ app.use(
     store: store,
     resave: false,
     rolling: true,
-    saveUninitialized: true,
+    saveUninitialized: false,
   }),
 );
 /** VIEWS **/

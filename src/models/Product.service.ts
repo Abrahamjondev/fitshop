@@ -25,17 +25,23 @@ class ProductService {
 
   /* SPA */
 
-  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
-    console.log("inquiry:", inquiry);
-
-    // DIQQAT: Sizning yangi enumingizda PROCESS yo'q, ACTIVE ishlatamiz
-    const match: T = { productStatus: ProductStatus.ACTIVE };
+  public async getProducts(
+    inquiry: ProductInquiry,
+  ): Promise<{ list: Product[]; total: number }> {
+    // OUT_OF_STOCK ham ro'yxatda ko'rinadi (frontend "stok tugadi" deb belgilaydi)
+    const match: T = {
+      productStatus: {
+        $in: [ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK],
+      },
+    };
 
     if (inquiry.productCollection)
       match.productCollection = inquiry.productCollection;
 
     if (inquiry.search) {
-      match.productName = { $regex: new RegExp(inquiry.search, "i") };
+      // Regex maxsus belgilarini escape qilamiz (regex injection/ReDoS oldini olish)
+      const safeSearch = inquiry.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      match.productName = { $regex: new RegExp(safeSearch, "i") };
     }
 
     const sort: T =
@@ -47,14 +53,34 @@ class ProductService {
       .aggregate([
         { $match: match },
         { $sort: sort },
-        { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
-        { $limit: inquiry.limit * 1 },
+        {
+          $facet: {
+            list: [
+              { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
+              { $limit: inquiry.limit * 1 },
+            ],
+            total: [{ $count: "count" }],
+          },
+        },
       ])
       .exec();
 
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
-    return result;
+    const list: Product[] = result[0]?.list ?? [];
+    const total: number = result[0]?.total?.[0]?.count ?? 0;
+    return { list, total };
+  }
+
+  /** Landing page statistikasi uchun: katalogdagi mahsulotlar soni */
+  public async countProducts(): Promise<number> {
+    return await this.productModel
+      .countDocuments({
+        productStatus: {
+          $in: [ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK],
+        },
+      })
+      .exec();
   }
 
   public async getProduct(
@@ -66,7 +92,9 @@ class ProductService {
     let result = await this.productModel
       .findOne({
         _id: productId,
-        productStatus: ProductStatus.ACTIVE, // Bu yerda ham ACTIVE bo'lishi kerak
+        productStatus: {
+          $in: [ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK],
+        },
       })
       .exec();
 
@@ -81,15 +109,19 @@ class ProductService {
       const existView = await this.viewService.checkViewExistance(input);
 
       if (!existView) {
-        await this.viewService.insertMemberView(input);
+        // View yozilgandagina hisoblagich oshadi. Parallel so'rov o'zib ketsa
+        // insert null qaytaradi va biz qayta sanamaymiz (views shishmaydi).
+        const inserted = await this.viewService.insertMemberView(input);
 
-        result = await this.productModel
-          .findByIdAndUpdate(
-            productId,
-            { $inc: { productViews: +1 } },
-            { new: true },
-          )
-          .exec();
+        if (inserted) {
+          result = await this.productModel
+            .findByIdAndUpdate(
+              productId,
+              { $inc: { productViews: +1 } },
+              { new: true },
+            )
+            .exec();
+        }
       }
     }
 

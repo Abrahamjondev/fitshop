@@ -10,9 +10,16 @@ class AuthService {
     this.secretToken = process.env.SECRET_TOKEN as string;
   }
 
-  public async createToken(payload: Member): Promise<string> {
+  public async createToken(member: Member): Promise<string> {
     return new Promise((resolve, reject) => {
       const duration = `${AUTH_TIMER}h`;
+      // Token ichiga faqat zarur maydonlar yoziladi — points/status kabi
+      // o'zgaruvchan ma'lumotlar tokenga muzlatilmaydi
+      const payload = {
+        _id: String(member._id),
+        memberNick: member.memberNick,
+        memberType: member.memberType,
+      };
 
       jwt.sign(
         payload,

@@ -5,12 +5,12 @@ const memberSchema = new Schema(
   {
     memberType: {
       type: String,
-      enum: MemberType,
+      enum: Object.values(MemberType),
       default: MemberType.USER,
     },
     memberStatus: {
       type: String,
-      enum: MemberStatus,
+      enum: Object.values(MemberStatus),
       default: MemberStatus.ACTIVE,
     },
     memberNick: {
@@ -28,7 +28,7 @@ const memberSchema = new Schema(
       select: false,
       required: true,
     },
-    memberAdress: {
+    memberAddress: {
       type: String,
     },
     memberDesc: {
@@ -36,7 +36,7 @@ const memberSchema = new Schema(
     },
     memberImage: {
       type: String,
-      default: 0,
+      default: "",
     },
     memberPoints: {
       type: Number,

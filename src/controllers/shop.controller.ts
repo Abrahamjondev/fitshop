@@ -13,6 +13,15 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 const memberService = new MemberService();
 const shopController: T = {}; // Nom o'zgardi
 
+// Matnni <script> ichiga xavfsiz joylash uchun (XSS oldini olish)
+const alertScript = (message: string, redirectTo?: string): string => {
+  const safeMessage = JSON.stringify(String(message));
+  const redirect = redirectTo
+    ? ` window.location.replace(${JSON.stringify(redirectTo)});`
+    : "";
+  return `<script>alert(${safeMessage});${redirect}</script>`;
+};
+
 shopController.goHome = (req: Request, res: Response) => {
   try {
     console.log("goHome");
@@ -52,7 +61,8 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
 
     const newMember: MemberInput = req.body;
     newMember.memberType = MemberType.SHOP; // Shop mantiqi saqlandi
-    newMember.memberImage = file.path;
+    // Windows'da yo'l "\" bilan keladi — URL uchun "/" ga normallashtiramiz
+    newMember.memberImage = file.path.replace(/\\/g, "/");
 
     const result: Member = await memberService.proccessSignup(newMember);
 
@@ -65,9 +75,7 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
 
-    res.send(
-      `<script>alert("${message}"); window.location.replace("/admin/signup")</script>`,
-    );
+    res.send(alertScript(message, "/admin/signup"));
   }
 };
 
@@ -86,9 +94,7 @@ shopController.processLogin = async (req: AdminRequest, res: Response) => {
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
 
-    res.send(
-      `<script>alert("${message}"); window.location.replace("/admin/login")</script>`,
-    );
+    res.send(alertScript(message, "/admin/login"));
   }
 };
 
@@ -131,11 +137,11 @@ shopController.checkAuthSession = async (req: AdminRequest, res: Response) => {
   try {
     console.log("checkAuthSession");
     if (req.session?.member)
-      res.send(`<script>alert("${req.session.member.memberNick}")</script>`);
-    else res.send(`<script>alert("${Message.NOT_AUTHENTICATED}")</script>`);
+      res.send(alertScript(req.session.member.memberNick));
+    else res.send(alertScript(Message.NOT_AUTHENTICATED));
   } catch (err) {
     console.log("Error, checkAuthSession:", err);
-    res.send(err);
+    res.send(alertScript(Message.SOMETHING_WENT_WRONG));
   }
 };
 
@@ -149,10 +155,7 @@ shopController.verifyShop = (
     req.member = req.session.member;
     next();
   } else {
-    const message = Message.NOT_AUTHENTICATED;
-    res.send(
-      `<script>alert("${message}"); window.location.replace("/admin/login")</script>`,
-    );
+    res.send(alertScript(Message.NOT_AUTHENTICATED, "/admin/login"));
   }
 };
 

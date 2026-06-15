@@ -27,7 +27,8 @@ export interface Order {
 
 export interface OrderItemInput {
   itemQuantity: number;
-  itemPrice: number;
+  // Narx server tomonda DB'dan olinadi (price tampering himoyasi) — client qiymati e'tiborsiz
+  itemPrice?: number;
   productId: ObjectId;
   orderId?: ObjectId;
 }

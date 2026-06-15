@@ -3,7 +3,11 @@ import { T } from "../libs/types/common";
 import { Response } from "express";
 import Errors, { HttpCode } from "../libs/Errors";
 import OrderService from "../models/Order.service";
-import { OrderInquiry, OrderUpdateinput } from "../libs/types/order";
+import {
+  OrderInquiry,
+  OrderItemInput,
+  OrderUpdateinput,
+} from "../libs/types/order";
 import { OrderStatus } from "../libs/enums/order.enum";
 
 const orderService = new OrderService();
@@ -13,7 +17,10 @@ const orderController: T = {};
 orderController.createOrder = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("createOrder");
-    const result = await orderService.createOrder(req.member, req.body as any); //CALL
+    const result = await orderService.createOrder(
+      req.member,
+      req.body as unknown as OrderItemInput[],
+    );
 
     res.status(HttpCode.CREATED).json(result);
   } catch (err) {
@@ -28,14 +35,13 @@ orderController.getMyOrders = async (req: ExtendedRequest, res: Response) => {
     console.log("getMyOrders");
     const { page, limit, orderStatus } = req.query;
     const inquiry: OrderInquiry = {
-      page: Number(page),
-      limit: Number(limit),
+      page: Number(page) || 1,
+      limit: Number(limit) || 10,
       orderStatus: orderStatus as OrderStatus,
     };
-    console.log("inquiry:", inquiry);
-    const result = await orderService.getMyOrders(req.member, inquiry); //call
+    const result = await orderService.getMyOrders(req.member, inquiry);
 
-    res.status(HttpCode.CREATED).json(result);
+    res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("Error, getMyOrders:", err);
     if (err instanceof Errors) res.status(err.code).json(err);
@@ -49,7 +55,7 @@ orderController.updateOrder = async (req: ExtendedRequest, res: Response) => {
     const input: OrderUpdateinput = req.body as unknown as OrderUpdateinput;
     const result = await orderService.updateOrder(req.member, input);
 
-    res.status(HttpCode.CREATED).json(result);
+    res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("Error, updateOrder:", err);
     if (err instanceof Errors) res.status(err.code).json(err);

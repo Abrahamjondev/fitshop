@@ -13,13 +13,23 @@ class ViewService {
 
   public async checkViewExistance(input: ViewInput): Promise<View> {
     return await this.viewModel
-      .findOne({ memberId: input.memberId, viewRefId: input.viewRefId })
+      .findOne({
+        memberId: input.memberId,
+        viewRefId: input.viewRefId,
+        viewGroup: input.viewGroup,
+      })
       .exec();
   }
-  public async insertMemberView(input: ViewInput): Promise<View> {
+  /**
+   * Yangi view yozadi. Parallel so'rov allaqachon yozib ulgurgan bo'lsa
+   * (11000 duplicate key) — null qaytaradi, chaqiruvchi viewsni oshirmaydi.
+   */
+  public async insertMemberView(input: ViewInput): Promise<View | null> {
     try {
       return await this.viewModel.create(input);
-    } catch (err) {
+    } catch (err: any) {
+      // 11000 — dublikat: bu memberning ushbu obyekt uchun view'i allaqachon bor
+      if (err?.code === 11000) return null;
       console.log("ERROR, model:insertMemberView:", err);
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
